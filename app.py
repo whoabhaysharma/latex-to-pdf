@@ -2,7 +2,6 @@ import subprocess
 import os
 import tempfile
 from fastapi import FastAPI, Request, Response
-from mangum import Mangum
 
 app = FastAPI()
 
@@ -35,5 +34,3 @@ async def convert_to_pdf(request: Request):
                 return {"error": "PDF not generated"}
         except subprocess.CalledProcessError as e:
             return {"error": e.stderr.decode("utf-8")}
-
-handler = Mangum(app)

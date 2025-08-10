@@ -1,15 +1,19 @@
-FROM public.ecr.aws/lambda/python:3.10
+FROM python:3.10-slim
 
 # Install TeX Live
-RUN yum -y install texlive texlive-latex texlive-collection-latexrecommended texlive-collection-fontsrecommended && \
-    yum clean all
+RUN apt-get update && \
+    apt-get install -y texlive-latex-base texlive-latex-extra texlive-fonts-recommended && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Install Python dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy function code
+# Copy code
 COPY app.py .
 
-# Set the Lambda handler
-CMD ["app.handler"]
+# Expose the port Render will connect to
+EXPOSE 8080
+
+# Start FastAPI app with uvicorn
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8080"]
